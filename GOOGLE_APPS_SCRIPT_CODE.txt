@@ -1,0 +1,52 @@
+function doGet() {
+  const ss = SpreadsheetApp.openById("ISI_SPREADSHEET_ID_DI_SINI");
+
+  const sheetNames = [
+    "MASTER_FINDING",
+    "MASTER_SAFETY",
+    "MASTER_CAPA",
+    "MASTER_ENVIRONMENT",
+    "MASTER_PROJECT",
+    "MASTER_MANHOURS",
+    "MASTER_5R",
+    "MASTER_APAR",
+    "MASTER_PERMIT",
+    "LOOKUP"
+  ];
+
+  const result = {};
+
+  sheetNames.forEach(name => {
+    const sheet = ss.getSheetByName(name);
+
+    if (!sheet) {
+      result[name] = [];
+      return;
+    }
+
+    const values = sheet.getDataRange().getValues();
+
+    if (values.length < 2) {
+      result[name] = [];
+      return;
+    }
+
+    const headers = values[0];
+
+    result[name] = values.slice(1).map(row => {
+      const obj = {};
+      headers.forEach((header, index) => {
+        obj[header] = row[index];
+      });
+      return obj;
+    });
+  });
+
+  return ContentService
+    .createTextOutput(JSON.stringify({
+      success: true,
+      timestamp: new Date().toISOString(),
+      data: result
+    }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
